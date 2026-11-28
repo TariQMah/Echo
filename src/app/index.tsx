@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,7 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DiscoveredPeer, MeshService, RadioStatus } from '../lib/MeshService';
-import { getDisplayName, saveDisplayName, getSavedRooms, saveRoom } from '../lib/store';
+import { getDisplayName, saveDisplayName, getSavedRooms, saveRoom, wipeLocalData } from '../lib/store';
+import { zeroizeIdentity } from '../lib/crypto-core';
 
 // CHANGED (AI Issue 11): Helper function to translate raw dBm into visual signal bars
 const getSignalBars = (rssi: number) => {
@@ -97,6 +99,31 @@ export default function DiscoverScreen() {
     }
     setIsEditing(false);
   };
+
+    const handlePanicWipe = () => {
+        Alert.alert(
+            'Wipe everything?',
+            'This deletes all messages, your display name and saved rooms, and your identity from this device, then creates a fresh anonymous identity. This cannot be undone.',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Wipe Everything',
+                    style: 'destructive',
+                    onPress: async () => {
+                        await wipeLocalData();
+                        await zeroizeIdentity();
+                        await MeshService.reloadIdentity();
+                        setDisplayName('Anonymous');
+                        setEditName('Anonymous');
+                        setIsEditing(false);
+                        setSavedRooms([]);
+                        setNewRoomName('');
+                        syncMeshState();
+                    },
+                },
+            ],
+        );
+    };
 
   const getStatusBanner = () => {
     // Dark-themed status cards with subtle borders
@@ -278,6 +305,17 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
+        {/* PRIVACY (PANIC / WIPE) */}
+        <View style={styles.card}>
+          <Text style={styles.cardSectionTitle}>Privacy</Text>
+          <Text style={styles.dangerText}>
+            Panic / Wipe deletes all messages, your display name and saved rooms, and your identity from this device, then creates a fresh anonymous identity. This cannot be undone.
+          </Text>
+          <TouchableOpacity style={styles.dangerActionBtn} onPress={handlePanicWipe}>
+            <Text style={styles.dangerActionBtnText}>Panic / Wipe</Text>
+          </TouchableOpacity>
+        </View>
+
       </ScrollView>
 
       {/* 5. FLOATING SCAN BUTTON (AI Issue 9: Ensured this is the single unified scan button) */}
@@ -317,6 +355,9 @@ const styles = StyleSheet.create({
   primaryActionBtnText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
   secondaryActionBtn: { backgroundColor: '#2E1065', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#4C1D95' },
   secondaryActionBtnText: { color: '#C084FC', fontWeight: '600', fontSize: 13 },
+  dangerText: { fontSize: 13, color: '#FCA5A5', lineHeight: 19 },
+  dangerActionBtn: { backgroundColor: '#7F1D1D', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, borderWidth: 1, borderColor: '#B91C1C', alignItems: 'center' },
+  dangerActionBtnText: { color: '#FECACA', fontWeight: '700', fontSize: 13 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   peerCounterText: { fontSize: 12, fontWeight: '600', color: '#9CA3AF' },
   emptyStateBox: { alignItems: 'center', justifyContent: 'center', paddingVertical: 24, paddingHorizontal: 16, gap: 12 },
