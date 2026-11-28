@@ -169,7 +169,7 @@ class MasterMeshService {
       );
 
       BleMeshModule.addListener(
-        'onPeerDisconnected',
+        'onDeviceDisconnected',
         (evt: { peerId?: string; id?: string }) => {
           const id = evt.peerId || evt.id;
           if (id) {
