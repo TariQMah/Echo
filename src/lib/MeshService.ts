@@ -508,6 +508,11 @@ class MasterMeshService {
     return bytesToHex(this.identity.edPublic);
   }
 
+    async reloadIdentity(): Promise<void> {
+        this.identity = await getOrCreateIdentity();
+        console.log('[MeshService] Identity reloaded. Public ID:', this.identity.publicId);
+    }
+
   getDiscoveredPeers(): DiscoveredPeer[] {
     const unique = new Map<string, DiscoveredPeer>();
     for (const peer of this.discoveredPeers.values()) {
