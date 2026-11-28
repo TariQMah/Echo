@@ -21,7 +21,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     if (!dbPromise) {
         dbPromise = (async () => {
             try {
-                const db = await SQLite.openDatabaseAsync("chitchat.db");
+                const db = await SQLite.openDatabaseAsync("echo.db");
                 await db.execAsync(`
                     PRAGMA journal_mode = WAL;
                     

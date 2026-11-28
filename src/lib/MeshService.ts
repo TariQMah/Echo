@@ -36,7 +36,7 @@ try {
 }
 
 const GLOBAL_ROOM_SEED = new TextEncoder().encode(
-  'chitchatchit:channel:global_mesh_room:v1'
+  'echo:channel:global_mesh_room:v1'
 );
 const GLOBAL_ROOM_X_SECRET = sha256(GLOBAL_ROOM_SEED);
 const GLOBAL_ROOM_X_PUBLIC = x25519.getPublicKey(GLOBAL_ROOM_X_SECRET);
