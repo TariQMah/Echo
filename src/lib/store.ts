@@ -16,10 +16,7 @@ export function resetDatabase(): void {
     dbPromise = null;
 }
 
-/**
- * Initializes and returns the local SQLite database singleton.
- * Automatically executes table schema creation on first run with Promise-level mutex.
- */
+
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     if (!dbPromise) {
         dbPromise = (async () => {
@@ -54,9 +51,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     return dbPromise;
 }
 
-/**
- * Inserts a new sent or received message into the local messages table.
- */
+
 export async function insertMessage(msg: MessageRecord): Promise<void> {
     const execute = async () => {
         const db = await getDatabase();

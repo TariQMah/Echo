@@ -14,7 +14,6 @@ import {
 import { EnvelopeDispatcher, ITransport } from './dispatcher';
 import { EnvelopeType, packEnvelope, unpackEnvelope } from './protocol';
 import { insertMessage, updateMessageStatus, MessageRecord, getDisplayName, saveRoom } from './store';
-// CHANGED: Import the chunker utilities your teammate wrote
 import { sliceIntoChunks, ChunkReassembler } from './chunker';
 
 export type RadioStatus = 'scanning' | 'connecting' | 'connected' | 'off';
@@ -30,7 +29,6 @@ export interface DiscoveredPeer {
 let BleMeshModule: any = null;
 try {
   if (Platform.OS !== 'web') {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     BleMeshModule = require('../../modules/ble-mesh').default;
   }
 } catch {
@@ -52,7 +50,6 @@ class MasterMeshService {
   private macToPeerIdMap: Map<string, string> = new Map();
   private isInitialized: boolean = false;
   
-  // CHANGED: Instantiate the chunk reassembler to hold partial messages
   private reassembler: ChunkReassembler = new ChunkReassembler();
 
   async initialize(): Promise<void> {
@@ -70,11 +67,9 @@ class MasterMeshService {
     
     const transportBridge: ITransport = {
       send: (bytes: Uint8Array) => {
-        // Slice the envelope into safe BLE-sized chunks
         const chunks = sliceIntoChunks(bytes);
         
         if (BleMeshModule?.writeRaw) {
-          // Stagger chunk dispatches by 60ms so Android BLE hardware buffer does not drop consecutive writes
           chunks.forEach((chunk, index) => {
             const b64 = bytesToBase64(chunk);
             if (index === 0) {
@@ -102,10 +97,8 @@ class MasterMeshService {
               
               const rawChunk = base64ToBytes(b64);
               
-              // CHANGED: Feed the incoming chunk into the reassembler
               const completeEnvelope = this.reassembler.ingestChunk(evt.peerId || 'unknown', rawChunk);
               
-              // Only pass to the dispatcher if the chunk completed the full envelope
               if (completeEnvelope) {
                 callback(completeEnvelope, evt.peerId);
               }
@@ -125,7 +118,6 @@ class MasterMeshService {
     this.isInitialized = true;
     this.notifyListeners();
     
-    // Periodically clean up orphaned chunks from phones that walked out of range
     setInterval(() => {
       this.reassembler.sweepExpired();
     }, 30000);

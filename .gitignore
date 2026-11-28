@@ -42,3 +42,20 @@ example
 /ios
 /android
 .idea
+.idea/
+*.iml
+
+# Android Gradle & build caches (both root and modules)
+.gradle/
+**/.gradle/
+build/
+**/build/
+
+# Android binaries & compiled artifacts
+*.apk
+*.aab
+*.dex
+*.class
+*.aar
+*.jar
+
