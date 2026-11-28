@@ -170,6 +170,14 @@ To run directly on a connected Android device with development client:
 npx expo run:android
 ```
 
+For frontend layout and styling inspection in a browser:
+
+```bash
+npx expo start --web
+```
+
+A lightweight web fallback (`store.web.ts`) is provided solely for browser UI previewing. Full BLE mesh routing requires an Android device.
+
 ### 4. Build Standalone Android APK
 
 #### Linux / macOS
@@ -278,6 +286,7 @@ Echo/
 │       ├── chunker.ts        # MTU packet chunker and reassembly buffer
 │       ├── crypto-core.ts    # Ed25519, X25519, and XChaCha20-Poly1305 cryptographic engine
 │       ├── store.ts          # SQLite message history and SecureStore identity persistence
+│       ├── store.web.ts      # Web storage fallback for browser UI preview
 │       ├── dispatcher.ts     # Internal packet event dispatcher
 │       └── tag-manager.ts    # Anti-tracking rotating advertisement tag generator
 ├── package.json              # Project dependencies and operational scripts
