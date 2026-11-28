@@ -16,6 +16,15 @@ export function resetDatabase(): void {
     dbPromise = null;
 }
 
+export async function wipeLocalData(): Promise<void> {
+    if (dbPromise) {
+        const db = await dbPromise;
+        await db.closeAsync();
+    }
+    dbPromise = null;
+    await SQLite.deleteDatabaseAsync("echo.db");
+}
+
 
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     if (!dbPromise) {
