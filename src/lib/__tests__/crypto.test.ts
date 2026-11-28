@@ -7,7 +7,8 @@ vi.mock('expo-secure-store', () => ({
     WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY',
 }));
 
-import { sealDirectMessage, openDirectMessage, IdentityKeyPair } from '../crypto-core';
+import { sealDirectMessage, openDirectMessage, IdentityKeyPair, zeroizeIdentity } from '../crypto-core';
+import * as SecureStore from 'expo-secure-store';
 import { ed25519, x25519 } from '@noble/curves/ed25519.js';
 
 function createMockIdentity(): IdentityKeyPair {
@@ -54,5 +55,10 @@ describe('Echo CryptoCore', () => {
         expect(() => {
             openDirectMessage({ recipient: bob, packedPayload: packed });
         }).toThrow();
+    });
+
+    it('zeroizeIdentity deletes the stored identity seed', async () => {
+        await zeroizeIdentity();
+        expect(vi.mocked(SecureStore.deleteItemAsync)).toHaveBeenCalledWith('echo_identity_seed_v1');
     });
 });
