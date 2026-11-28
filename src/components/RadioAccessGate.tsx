@@ -10,30 +10,35 @@ import {
   View,
 } from 'react-native';
 
-
 interface RadioAccessGateProps {
   children: React.ReactNode;
 }
 
 export default function RadioAccessGate({ children }: RadioAccessGateProps) {
-
   const [isGranted, setIsGranted] = useState(false);
-
   const [isChecking, setIsChecking] = useState(true);
-
 
   const requestPermissions = useCallback(async () => {
     setIsChecking(true);
 
     if (Platform.OS === 'android') {
       try {
-        const apiLevel = typeof Platform.Version === 'number' ? Platform.Version : parseInt(String(Platform.Version), 10);
+        const apiLevel =
+          typeof Platform.Version === 'number'
+            ? Platform.Version
+            : parseInt(String(Platform.Version), 10);
         const isApi31OrHigher = apiLevel >= 31;
 
         if (isApi31OrHigher) {
-          const hasScan = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN);
-          const hasConnect = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT);
-          const hasAdvertise = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE);
+          const hasScan = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN
+          );
+          const hasConnect = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT
+          );
+          const hasAdvertise = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE
+          );
           if (hasScan && hasConnect && hasAdvertise) {
             setIsGranted(true);
             setIsChecking(false);
@@ -48,9 +53,12 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
           ]);
 
           const allGranted =
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] === PermissionsAndroid.RESULTS.GRANTED &&
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] === PermissionsAndroid.RESULTS.GRANTED &&
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE] === PermissionsAndroid.RESULTS.GRANTED;
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] ===
+              PermissionsAndroid.RESULTS.GRANTED &&
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] ===
+              PermissionsAndroid.RESULTS.GRANTED &&
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE] ===
+              PermissionsAndroid.RESULTS.GRANTED;
 
           if (allGranted) {
             setIsGranted(true);
@@ -58,7 +66,9 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
             console.warn('Android: Bluetooth permissions denied');
           }
         } else {
-          const hasLocation = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+          const hasLocation = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+          );
           if (hasLocation) {
             setIsGranted(true);
             setIsChecking(false);
@@ -71,8 +81,10 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
           ]);
 
           const allGranted =
-            granted[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] === PermissionsAndroid.RESULTS.GRANTED ||
-            granted[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] === PermissionsAndroid.RESULTS.GRANTED;
+            granted[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
+              PermissionsAndroid.RESULTS.GRANTED ||
+            granted[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
+              PermissionsAndroid.RESULTS.GRANTED;
 
           if (allGranted) {
             setIsGranted(true);
@@ -95,7 +107,6 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
   useEffect(() => {
     requestPermissions();
   }, [requestPermissions]);
-
 
   if (!isGranted) {
     return (

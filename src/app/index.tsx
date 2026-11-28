@@ -1,4 +1,4 @@
-// src/app/discover.tsx
+// src/app/index.tsx
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {

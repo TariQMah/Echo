@@ -19,9 +19,7 @@ import { DarkTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
-// 1. Import the new permission gate component
-import RadioAccessGate from '../components/RadioAccessGate';
+import RadioAccessGate from '@/components/RadioAccessGate';
 
 SplashScreen.preventAutoHideAsync();
 
