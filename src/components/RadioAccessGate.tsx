@@ -10,33 +10,35 @@ import {
   View,
 } from 'react-native';
 
-// Props interface defining what this component accepts.
-// children represents the main app screens (<AppTabs />) wrapped inside this gate in _layout.tsx
 interface RadioAccessGateProps {
   children: React.ReactNode;
 }
 
 export default function RadioAccessGate({ children }: RadioAccessGateProps) {
-  // useState to track if we have permission to open the main app yet
   const [isGranted, setIsGranted] = useState(false);
-
-  // useState to check if the Android system permission popup is currently open on screen
   const [isChecking, setIsChecking] = useState(true);
 
-  // useCallback keeps this function stable between renders so 'npx expo lint' doesn't give warnings
-  // Why required: Calling an async function inside useEffect requires useCallback to avoid infinite re-render loops
   const requestPermissions = useCallback(async () => {
     setIsChecking(true);
 
     if (Platform.OS === 'android') {
       try {
-        const apiLevel = typeof Platform.Version === 'number' ? Platform.Version : parseInt(String(Platform.Version), 10);
+        const apiLevel =
+          typeof Platform.Version === 'number'
+            ? Platform.Version
+            : parseInt(String(Platform.Version), 10);
         const isApi31OrHigher = apiLevel >= 31;
 
         if (isApi31OrHigher) {
-          const hasScan = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN);
-          const hasConnect = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT);
-          const hasAdvertise = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE);
+          const hasScan = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN
+          );
+          const hasConnect = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT
+          );
+          const hasAdvertise = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE
+          );
           if (hasScan && hasConnect && hasAdvertise) {
             setIsGranted(true);
             setIsChecking(false);
@@ -51,9 +53,12 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
           ]);
 
           const allGranted =
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] === PermissionsAndroid.RESULTS.GRANTED &&
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] === PermissionsAndroid.RESULTS.GRANTED &&
-            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE] === PermissionsAndroid.RESULTS.GRANTED;
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] ===
+              PermissionsAndroid.RESULTS.GRANTED &&
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] ===
+              PermissionsAndroid.RESULTS.GRANTED &&
+            granted[PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE] ===
+              PermissionsAndroid.RESULTS.GRANTED;
 
           if (allGranted) {
             setIsGranted(true);
@@ -61,8 +66,9 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
             console.warn('Android: Bluetooth permissions denied');
           }
         } else {
-          // Android < 31 (e.g. Android 9 on Lenovo Tablet): Bluetooth requires Location permission
-          const hasLocation = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+          const hasLocation = await PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+          );
           if (hasLocation) {
             setIsGranted(true);
             setIsChecking(false);
@@ -75,8 +81,10 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
           ]);
 
           const allGranted =
-            granted[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] === PermissionsAndroid.RESULTS.GRANTED ||
-            granted[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] === PermissionsAndroid.RESULTS.GRANTED;
+            granted[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
+              PermissionsAndroid.RESULTS.GRANTED ||
+            granted[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
+              PermissionsAndroid.RESULTS.GRANTED;
 
           if (allGranted) {
             setIsGranted(true);
@@ -86,37 +94,20 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
         }
       } catch (err) {
         console.warn('Android Permission Error:', err);
-        // Fallback for testing on Expo Go if native popup throws an error
         setIsGranted(true);
       } finally {
-        // Done waiting for the popup dialog
         setIsChecking(false);
       }
     } else {
-      // iOS automatically prompts for Bluetooth permissions when the BLE manager initializes in the mesh layer.
       setIsGranted(true);
       setIsChecking(false);
     }
   }, []);
 
-  // useEffect to trigger the permission check once when the app loads
   useEffect(() => {
     requestPermissions();
   }, [requestPermissions]);
 
-  // State 1 & 2: Still asking for permissions or denied (Show a loading spinner or retry button)
-  /*
-   * <View>: The fundamental building block for layout in React Native. It is exactly like a
-   * <div> in HTML. You use it to group other elements together and style them (like adding padding
-   * or centering content).
-   *
-   * <Text>: Used to display any written text on the screen. It is like a <p> or <span> in HTML.
-   * In React Native, you cannot just type raw text inside a <View>; it must be wrapped in a <Text>
-   * component, or your app will crash.
-   *
-   * <ActivityIndicator>: This is React Native's built-in loading spinner. It automatically renders
-   * as the standard spinning circle for the platform (a blue/grey spinner on Android, and a grey dashed spinner on iOS).
-   */
   if (!isGranted) {
     return (
       <View style={styles.container}>
@@ -151,11 +142,9 @@ export default function RadioAccessGate({ children }: RadioAccessGateProps) {
     );
   }
 
-  // Once permission is granted, render the main app screens inside children
   return <>{children}</>;
 }
 
-// StyleSheet for clean layout and zero lint warnings
 const styles = StyleSheet.create({
   container: {
     flex: 1,

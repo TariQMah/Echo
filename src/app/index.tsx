@@ -1,4 +1,4 @@
-// src/app/discover.tsx
+// src/app/index.tsx
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -189,7 +189,7 @@ export default function DiscoverScreen() {
               </TouchableOpacity>
             </View>
           )}
-          {/* CHANGED (AI Issue 12): Node ID was removed from here to reduce clutter */}
+          {}
         </View>
 
         {/* 3. NEARBY DEVICES */}
@@ -213,7 +213,7 @@ export default function DiscoverScreen() {
                   <Text style={styles.peerTagText}>{peer.tag}</Text>
                   <Text style={styles.peerStatusText}>
                     {peer.status}
-                    {/* CHANGED (AI Issue 11): Renders "📶 Strong" instead of raw numbers */}
+                    {/* Renders "📶 Strong" instead of raw numbers */}
                     {typeof peer.rssi === 'number' ? `\n${getSignalBars(peer.rssi)}` : ''}
                   </Text>
                 </View>
