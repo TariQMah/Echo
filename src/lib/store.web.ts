@@ -33,6 +33,14 @@ function setStoredMessages(messages: MessageRecord[]): void {
 
 export function resetDatabase(): void {}
 
+export async function wipeLocalData(): Promise<void> {
+    if (typeof window !== 'undefined') {
+        window.localStorage.removeItem(STORAGE_KEY_MESSAGES);
+        window.localStorage.removeItem(STORAGE_KEY_NAME);
+        window.localStorage.removeItem(STORAGE_KEY_ROOMS);
+    }
+}
+
 export async function getDatabase(): Promise<any> {
   return null;
 }
